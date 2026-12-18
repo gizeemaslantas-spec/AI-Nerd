@@ -7,7 +7,7 @@ from openrouter import OpenRouter
 from config import MODEL, DEBUG, EMBED_MODEL, IMAGE_MODEL
 from credentials import ai_key
 
-_oai = OpenAI(api_key=ai_key, base_url="https://openrouter.ai/api/v1")
+_ai = OpenAI(api_key=ai_key, base_url="https://api.groq.com/openai/v1")
 
 reddit_headers = {
     "User-Agent": "AI-Nerd/2.0 (Nerdlabs AI)"
