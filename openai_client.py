@@ -62,7 +62,7 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
     completion = await loop.run_in_executor(
         None,
         functools.partial(
-            _oai.responses.create,
+         _ai.responses.create
             **kwargs
         )
     )
