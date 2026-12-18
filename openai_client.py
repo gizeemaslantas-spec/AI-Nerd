@@ -36,7 +36,7 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
         kwargs["tool_choice"] = tool_choice
     if channel_id:
        if user:
-    kwargs["user"] = user
+        kwargs["user"] = user
     if effort:
         kwargs["extra_body"] = {
             "reasoning": {
