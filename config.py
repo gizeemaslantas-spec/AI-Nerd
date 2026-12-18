@@ -6,11 +6,11 @@ from pathlib import Path
 # Main settings
 RESPOND_TO_PINGS = True # If enabled, the bot will respond when mentioned (default: True)
 HISTORY_SIZE = 10 # Number of previous messages to include in context (default: 10)
-MODEL = "deepseek/deepseek-v4-flash" # Main model to use (default: "deepseek/deepseek-v4-flash")
-CHEAP_MODEL = "deepseek/deepseek-v4-flash:free" # Cheaper model to use for natural replies and after daily limit is reached (default: "deepseek/deepseek-v4-flash:free")
+MODEL = "openai/gpt-oss-20b"
+CHEAP_MODEL = "openai/gpt-oss-20b"
 EMBED_MODEL = "openai/text-embedding-3-small" # Model to use for memory embeddings (default: "openai/text-embedding-3-small")
-COMMANDS_MODEL = "openai/gpt-5.4-mini" # Model to use without personality (default: "openai/gpt-5.4-mini")
-IMAGE_MODEL = "openai/gpt-5.4-nano" # Model to use for image analysis (default: "openai/gpt-5.4-nano")
+COMMANDS_MODEL = "openai/gpt-oss-20b"
+IMAGE_MODEL = "qwen/qwen3.8-27b"
 MEMORY_TOP_K = 3 # Number of relevant memories to include in context (default: 3)
 KNOWLEDGE_TOP_K = 3 # Number of relevant knowledge items to include in context (default: 3)
 DEBUG = False # Enables debug logging (default: False)
