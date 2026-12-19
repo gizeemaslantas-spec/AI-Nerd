@@ -32,8 +32,10 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
                 tool['type'] = 'function'
             fixed_tools.append(tool)
         kwargs["tools"] = fixed_tools
-    if tool_choice:
+      if tool_choice:
         kwargs["tool_choice"] = tool_choice
+    if user:
+        kwargs["user"] = user
     if channel_id:
        if user:
         kwargs["user"] = user
