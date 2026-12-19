@@ -423,19 +423,6 @@ tools = [
     },
        
     {
-        'name': 'add_reaction',
-'description': "Bir mesaja emoji tepkileri ekleyin. Hedef, tepki verilecek mesajın tam Discord mesaj kimliği olmalıdır. Kullanıcı önceki veya son bot mesajına tepki isterse, konuşma geçmişindeki bot mesaj kimliğini kullanın. Asla mesaj kimliğini tahmin etmeyin.",
-        'parameters': {
-            'type': 'object',
-            'properties': {
-                'emojis': {'type': 'array', 'items': {'type': 'string'}, 'description': 'List of emojis to react with'},
-                'target': {'type': 'integer', 'description': 'The message id of the message to react to'},
-                'send_followup': {'type': 'boolean', 'description': 'Whether to send a follow-up message after reacting'}
-            },
-            'required': ['emojis', 'target', 'send_followup'],
-        }
-    },
-    {
         'name': 'reply',
         'description': 'Reply to a message other than the last one.',
         'parameters': {
