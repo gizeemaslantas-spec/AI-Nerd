@@ -401,7 +401,7 @@ tools = [
             'required': ['status']
         }
     },
-    {
+      {
         'name': 'send_dm',
         'description': 'Sends a DM (direct message) rather than a normal message. Use send_followup to also send a normal message.',
         'parameters': {
@@ -413,9 +413,7 @@ tools = [
             'required': ['message', 'send_followup']
         }
     },
-        'required': ['message']
-    }
-},
+    {
         'name': 'give_nerdscore',
         'description': 'Give the user some nerdscore.',
         'parameters': {
@@ -423,6 +421,7 @@ tools = [
             'properties': {}
         }
     },
+       
     {
         'name': 'add_reaction',
         'description': 'Add emoji reactions to a message.',
