@@ -424,7 +424,7 @@ tools = [
        
     {
         'name': 'add_reaction',
-'description': 'Add emoji reactions to a message. The target must be the Discord message ID of the exact message being reacted to. If the user says "your previous message" or "your last message", use the bot message ID from the conversation history, not the user's message ID. Never guess a message ID.',
+'description': "Bir mesaja emoji tepkileri ekleyin. Hedef, tepki verilecek mesajın tam Discord mesaj kimliği olmalıdır. Kullanıcı önceki veya son bot mesajına tepki isterse, konuşma geçmişindeki bot mesaj kimliğini kullanın. Asla mesaj kimliğini tahmin etmeyin.",
         'parameters': {
             'type': 'object',
             'properties': {
