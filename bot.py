@@ -1342,7 +1342,7 @@ async def freewill_task():
                 if last_attempted_id == last_message.id:
                     continue
 
-                             time_since_last = (datetime.now(timezone.utc) - last_message.created_at).total_seconds()
+                time_since_last = (datetime.now(timezone.utc) - last_message.created_at).total_seconds()
 
                 if time_since_last < 30:
                     continue
