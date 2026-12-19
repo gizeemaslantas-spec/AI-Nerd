@@ -649,7 +649,7 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 turn_count += 1
                 last_role = role
             content_item = msg.content or ''
-            try:
+                       try:
                 content_item = await enrich_mentions(content_item, msg.guild)
             except Exception:
                 pass
@@ -657,7 +657,8 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 content_item = collapse_custom_emojis_to_names(content_item)
             except Exception:
                 pass
-           history.append({'role': role, 'content': f"[Discord mesaj ID: {msg.id}] {content_item}"})
+
+            history.append({'role': role, 'content': f"[Discord mesaj ID: {msg.id}] {content_item}"})
 
         else:
             role = 'user'
