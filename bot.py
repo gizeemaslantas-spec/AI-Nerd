@@ -1063,17 +1063,17 @@ async def send_message(message, system_msg=None, force_response=False, functions
             if DEBUG:
                 print("Failed to flush memory cache after cancelled response")
         return
+    content = await process_response(msg_obj.content, message.guild, count, chatrevive)
 
-   content = await process_response(msg_obj.content, message.guild, count, chatrevive)
+    if force_mention_original:
+        sent_msg = await message.channel.send(content)
+    elif reply_msg:
+        sent_msg = await message.channel.send(content)
+    elif is_dm or is_allowed or freewill or force_response:
+        sent_msg = await message.channel.send(content)
+    else:
+        sent_msg = await message.channel.send(content)
 
-if force_mention_original:
-    sent_msg = await message.channel.send(content)
-elif reply_msg:
-    sent_msg = await message.channel.send(content)
-elif is_dm or is_allowed or freewill or force_response:
-    sent_msg = await message.channel.send(content)
-else:
-    sent_msg = await message.channel.send(content)
     # Post-response processing
     messages_sent.inc()
     update_metrics(user_id)
