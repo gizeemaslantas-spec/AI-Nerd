@@ -234,7 +234,7 @@ def get_natural_reply_prompt(context_type="random"):
 Teknoloji, oyun veya Beşiktaş hakkında espri yapabilirsin.
 Her zaman soru sormak zorunda değilsin."""
 
-      elif context_type == "active_convo":
+    elif context_type == "active_convo":
         return """Bu sohbetin bir parçasısın.
 Komik veya nerd bir şey ekleyeceksen sohbete katıl.
 Yanlış bir şey söylenirse tatlı tatlı düzeltebilirsin.
