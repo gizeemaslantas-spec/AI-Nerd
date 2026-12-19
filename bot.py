@@ -993,45 +993,6 @@ async def send_message(message, system_msg=None, force_response=False, functions
                         "output": json.dumps({"result": tool_result})
                     })
                     break
-
-            elif name == 'send_split':
-                split_message = args.get('message', '')
-                processed_message = await process_response(split_message, message.guild, count)
-                delay = args.get('delay', 1)
-                lines = [l.strip() for l in processed_message.splitlines()]
-                sent_lines = 0
-                for line in lines:
-                    if not line:
-                        continue
-                    try:
-                        if sent_lines == 0:
-                            if force_mention_original:
-                                await message.reply(line, mention_author=False)
-                            elif reply_msg:
-                                await reply_msg.reply(line, mention_author=False)
-                            elif is_dm or is_allowed or freewill or force_response:
-                                await message.channel.send(line)
-                            else:
-                                await message.reply(line, mention_author=False)
-                        else:
-                            await message.channel.send(line)
-                        sent_lines += 1
-                    except Exception as e:
-                        if DEBUG:
-                            print(f"Error sending split line: {e}")
-                    try:
-                        await asyncio.sleep(float(delay))
-                    except Exception:
-                        await asyncio.sleep(1)
-                tool_result = f"Sent {sent_lines} lines (split send)."
-                cancelled = True
-                messages.append({
-                    "type": "function_call_output",
-                    "call_id": call_id,
-                    "output": json.dumps({"result": tool_result})
-                })
-                break
-
             elif name == 'give_nerdscore':
                 increase_nerdscore(message.author.id, 1)
                 tool_result = f"Nerdscore +1 for {message.author.name}"
