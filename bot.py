@@ -941,16 +941,6 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 status = new_status
                 tool_result = f'Status set to {new_status}'
 
-            elif name == 'cancel_response':
-                cancelled = True
-                tool_result = "Response cancelled by function call."
-                messages.append({
-                    "type": "function_call_output",
-                    "call_id": call_id,
-                    "output": json.dumps({"result": tool_result + "\nTool execution is complete. Do not call any more functions. Respond only with plain text to the user."})
-                })
-                break
-
             elif name == 'send_dm':
                 dmmessage = args['message']
                 user = message.author
