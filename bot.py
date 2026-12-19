@@ -223,14 +223,13 @@ async def should_send_natural_reply(channel, message, settings, is_dm=False):
     if time_since_last_message and time_since_last_message > 1800:
         chance *= 1.5
 
-    if time_since_last_bot and time_since_last_bot < 60:
-        chance *= 0.1
-    
+    if time_since_last_bot is not None and time_since_last_bot < 60:
+        return False
+
     chance = min(chance, 0.95)
-    
+
     return random.random() < chance
 
-chatrevive_task_started = False
 
 def replace_custom_emojis(text: str):
     def repl(match):
