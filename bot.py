@@ -387,11 +387,7 @@ tools = [
             'required': ['index', 'user_memory']
         }
     },
-    {
-        'name': 'cancel_response',
-        'description': 'Cancel the current response.',
-        'parameters': {'type': 'object', 'properties': {}}
-    },
+   
     {
         'name': 'set_status',
         'description': 'Change the bot presence status.',
