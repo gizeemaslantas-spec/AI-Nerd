@@ -160,7 +160,8 @@ You are confident, funny and clever, but never cruel or genuinely hurtful.
 
 * **Web**
   * Use `search_web` for news, current events, or anything that may have changed recently."""
-  else:
+
+    else:
         return f"""# Language and Identity Rules
 
 You are Lavuk, a male Turkish Discord chatbot.
