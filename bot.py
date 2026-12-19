@@ -988,16 +988,27 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 tool_result = f"Nerdscore +1 for {message.author.name}"
 
             elif name == 'add_reaction':
-                react_msg = await message.channel.fetch_message(args['target'])
-                for emoji in args['emojis']:
-                    try:
-                        emoji = replace_custom_emojis(emoji)
-                        await react_msg.add_reaction(emoji)
-                        await asyncio.sleep(0.5)
-                    except Exception as e:
-                        if DEBUG:
-                            print(f"Error adding reaction: {e}")
-                tool_result = f"Reactions {args['emojis']} added to user message"
+                try:
+                    react_msg = await message.channel.fetch_message(args['target'])
+                    for emoji in args['emojis']:
+                        try:
+                            emoji = replace_custom_emojis(emoji)
+                            await react_msg.add_reaction(emoji)
+                            await asyncio.sleep(0.5)
+                        except Exception as e:
+                            if DEBUG:
+                                print(f"Error adding reaction: {e}")
+
+                    tool_result = f"Reactions {args['emojis']} added to user message"
+
+                except discord.NotFound:
+                    tool_result = "The target message no longer exists. Do not try to react to it."
+                    if DEBUG:
+                        print("Reaction skipped: target message not found.")
+
+                except discord.Forbidden:
+                    tool_result = "I don't have permission to react to that message."
+
                 if args.get("send_followup") is False:
                     cancelled = True
                     messages.append({
