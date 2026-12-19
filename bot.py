@@ -649,7 +649,7 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 turn_count += 1
                 last_role = role
             content_item = msg.content or ''
-                       try:
+            try:
                 content_item = await enrich_mentions(content_item, msg.guild)
             except Exception:
                 pass
