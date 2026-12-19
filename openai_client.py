@@ -32,36 +32,10 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
                 tool['type'] = 'function'
             fixed_tools.append(tool)
         kwargs["tools"] = fixed_tools
-      if tool_choice:
+       if tool_choice:
         kwargs["tool_choice"] = tool_choice
     if user:
         kwargs["user"] = user
-    if channel_id:
-       if user:
-        kwargs["user"] = user
-    if effort:
-        kwargs["extra_body"] = {
-            "reasoning": {
-                "enabled": True,
-                "effort": effort
-            }
-        }
-    else:
-        if model.startswith("openai/") or model.startswith("tngtech/"):
-            kwargs["extra_body"] = {
-                "reasoning": {
-                    "enabled": True,
-                    "effort": "minimal"
-                }
-            }
-        else:
-            kwargs["extra_body"] = {
-                "reasoning": {
-                    "enabled": False
-                }
-            }
-        if user:
-            kwargs["user"] = user
     completion = await loop.run_in_executor(
         None,
         functools.partial(
