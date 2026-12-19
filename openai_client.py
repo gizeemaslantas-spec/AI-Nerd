@@ -7,6 +7,12 @@ from openai import OpenAI
 from openrouter import OpenRouter
 from config import MODEL, DEBUG, EMBED_MODEL, IMAGE_MODEL
 from credentials import ai_key
+gemini_key = os.getenv("GEMINI_API_KEY")
+
+_gemini = OpenAI(
+    api_key=gemini_key,
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
+)
 
 _ai = OpenAI(api_key=ai_key, base_url="https://api.groq.com/openai/v1")
 
