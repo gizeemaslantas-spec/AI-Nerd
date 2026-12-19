@@ -641,7 +641,7 @@ async def send_message(message, system_msg=None, force_response=False, functions
             except Exception:
                 pass
 
-            history.append({'role': role, 'content': f"[Discord mesaj ID: {msg.id}] {content_item}"})
+            history.append({'role': role, 'content': content_item})
 
         else:
             role = 'user'
