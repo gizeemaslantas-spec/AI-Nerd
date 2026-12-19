@@ -1342,10 +1342,14 @@ async def freewill_task():
                 if last_attempted_id == last_message.id:
                     continue
 
-                time_since_last = (datetime.now(timezone.utc) - last_message.created_at).total_seconds()
+                             time_since_last = (datetime.now(timezone.utc) - last_message.created_at).total_seconds()
+
+                if time_since_last < 30:
+                    continue
+
                 bot_was_recent = any(m.author.id == bot.user.id for m in messages[:10])
                 bot_mentioned = any(
-                    bot.user in m.mentions or bot.user.name.lower() in m.content.lower() 
+                    bot.user in m.mentions or bot.user.name.lower() in m.content.lower()
                     for m in messages[:5]
                 )
 
