@@ -413,7 +413,7 @@ tools = [
             'required': ['message', 'send_followup']
         }
     },
-  {
+{
     'name': 'send_split',
     'description': 'Split the provided message by newline and send each non-empty line as a separate message with a delay (seconds) between them.',
     'parameters': {
