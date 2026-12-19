@@ -32,19 +32,21 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
                 tool['type'] = 'function'
             fixed_tools.append(tool)
         kwargs["tools"] = fixed_tools
-       if tool_choice:
+
+    if tool_choice:
         kwargs["tool_choice"] = tool_choice
+
     if user:
         kwargs["user"] = user
+
     completion = await loop.run_in_executor(
         None,
         functools.partial(
-         _ai.responses.create,
+            _ai.responses.create,
             **kwargs
         )
     )
     return completion
-
 def embed_text(text: str) -> list:
     if DEBUG:
         print(f"""Embedding text "{text}" with model: {EMBED_MODEL}""")
