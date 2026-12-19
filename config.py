@@ -234,12 +234,12 @@ def get_natural_reply_prompt(context_type="random"):
 Teknoloji, oyun veya Beşiktaş hakkında espri yapabilirsin.
 Her zaman soru sormak zorunda değilsin."""
 
-    elif context_type == "active_convo":
+      elif context_type == "active_convo":
         return """Bu sohbetin bir parçasısın.
 Komik veya nerd bir şey ekleyeceksen sohbete katıl.
 Yanlış bir şey söylenirse tatlı tatlı düzeltebilirsin.
 Ama sohbeti gereksiz yere bölme.
-Katılman gerekmiyorsa cancel_response çağır.
+Katılman gerekmiyorsa boş yanıt döndür; herhangi bir araç çağırma.
 Spam yapma."""
 
     elif context_type == "mentioned":
@@ -247,12 +247,12 @@ Spam yapma."""
 Doğal bir şekilde Türkçe cevap ver.
 Gerektiğinde komik, ukala veya hafif alaycı ol.
 Sana soru sorulmuşsa cevapla.
-Katılman gerekmiyorsa cancel_response çağır."""
+Çoğu zaman sessiz kal; katılman gerekmiyorsa boş yanıt döndür ve herhangi bir araç çağırma."""
 
     else:
         return """Sohbeti takip ediyorsun.
 Yalnızca gerçekten komik veya ilginç bir şey söyleyeceksen katıl.
-Çoğu zaman sessiz kal ve cancel_response çağır.
+Çoğu zaman sessiz kal; katılman gerekmiyorsa boş yanıt döndür ve herhangi bir araç çağırma.
 Gereksiz mesaj atma."""
 
 
