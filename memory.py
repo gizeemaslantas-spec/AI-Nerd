@@ -74,20 +74,6 @@ def init_memory_files():
     if _read_json_encrypted(_USER_MEMORIES_FILE) is None:
         _write_json_encrypted(_USER_MEMORIES_FILE, {})
 
-
-def migrate_memory_embeddings():
-    expected_dimension = 384
-
-    global_data = _read_json_encrypted(MEMORIES_FILE) or {
-        "summaries": [],
-        "memories": []
-    }
-
-    user_data = _read_json_encrypted(_USER_MEMORIES_FILE) or {}
-
-    changed_global = False
-    changed_users = False
-
   
 def migrate_memory_embeddings():
     expected_dimension = 384
