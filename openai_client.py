@@ -31,13 +31,21 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
         messages=messages,
         max_tokens=2000
     )
-    if tools:
+        if tools:
         fixed_tools = []
         for tool in tools:
-            if 'type' not in tool:
-                tool = dict(tool)
-                tool['type'] = 'function'
-            fixed_tools.append(tool)
+            if "function" not in tool:
+                fixed_tools.append({
+                    "type": "function",
+                    "function": {
+                        "name": tool["name"],
+                        "description": tool.get("description", ""),
+                        "parameters": tool.get("parameters", {})
+                    }
+                })
+            else:
+                fixed_tools.append(tool)
+
         kwargs["tools"] = fixed_tools
 
     if tool_choice:
