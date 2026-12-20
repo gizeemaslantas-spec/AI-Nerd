@@ -110,12 +110,17 @@ def _decode_embedding(b64: str) -> np.ndarray:
 def _cosine(a: np.ndarray, b: np.ndarray) -> float:
     if a.size == 0 or b.size == 0:
         return 0.0
+
+    if a.size != b.size:
+        return 0.0
+
     da = np.linalg.norm(a)
     db = np.linalg.norm(b)
+
     if da == 0 or db == 0:
         return 0.0
-    return float(np.dot(a, b) / (da * db))
 
+    return float(np.dot(a, b) / (da * db))
 
 def add_memory_to_cache(summary: str, full_memory: str) -> int:
     global _MEMORIES_CACHE
