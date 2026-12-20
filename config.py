@@ -6,10 +6,10 @@ from pathlib import Path
 # Main settings
 RESPOND_TO_PINGS = True # If enabled, the bot will respond when mentioned (default: True)
 HISTORY_SIZE = 10 # Number of previous messages to include in context (default: 10)
-MODEL = "gemini-3.8-flash"
-CHEAP_MODEL = "gemini-3.8-flash"
-COMMANDS_MODEL = "gemini-3.8-flash"
-IMAGE_MODEL = "gemini-3.8-flash"
+MODEL = "openai/gpt-oss-20b"
+CHEAP_MODEL = "openai/gpt-oss-20b"
+COMMANDS_MODEL = "openai/gpt-oss-20b"
+IMAGE_MODEL = "qwen/qwen3.8-27b"
 EMBED_MODEL = "openai/text-embedding-3-small"
 MEMORY_TOP_K = 3 # Number of relevant memories to include in context (default: 3)
 KNOWLEDGE_TOP_K = 3 # Number of relevant knowledge items to include in context (default: 3)
