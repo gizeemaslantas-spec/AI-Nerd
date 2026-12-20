@@ -7,6 +7,7 @@ from openai import OpenAI
 from openrouter import OpenRouter
 from config import MODEL, DEBUG, EMBED_MODEL, IMAGE_MODEL
 from credentials import ai_key
+from fastembed import TextEmbedding
 _ai = OpenAI(api_key=ai_key, base_url="https://api.groq.com/openai/v1")
 
 reddit_headers = {
