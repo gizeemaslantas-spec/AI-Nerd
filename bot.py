@@ -419,17 +419,7 @@ tools = [
         }
     },
        
-    {
-        'name': 'reply',
-        'description': 'Reply to a message other than the last one.',
-        'parameters': {
-            'type': 'object',
-            'properties': {
-                'message_id': {'type': 'integer'}
-            },
-            'required': ['message_id']
-        }
-    },
+  
     {
         'name': 'delete_memory',
         'description': 'Delete a memory by its index.',
@@ -964,10 +954,6 @@ async def send_message(message, system_msg=None, force_response=False, functions
             elif name == 'give_nerdscore':
                 increase_nerdscore(message.author.id, 1)
                 tool_result = f"Nerdscore +1 for {message.author.name}"
-
-            elif name == 'reply':
-                reply_msg = await message.channel.fetch_message(args['message_id'])
-                tool_result = f"Reply used on {args['message_id']} (content not auto-sent)."
 
             elif name == 'delete_memory':
                 try:
