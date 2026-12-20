@@ -142,6 +142,7 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
     if user:
         kwargs["user"] = user
 
+   try:
     completion = await loop.run_in_executor(
         None,
         functools.partial(
@@ -149,6 +150,13 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
             **kwargs
         )
     )
+except Exception as e:
+    print("GEMINI GERÇEK HATA:", repr(e))
+
+    if hasattr(e, "response") and e.response is not None:
+        print("GEMINI HATA DETAYI:", e.response.text)
+
+    raise
 
     response_message = completion.choices[0].message
     response_text = response_message.content or ""
