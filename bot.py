@@ -44,6 +44,7 @@ from config import (
     EMOJI_MAP
 )
 from memory import (
+    migrate_memory_embeddings,
     init_memory_files,
     save_memory,
     get_memory_detail,
