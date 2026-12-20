@@ -197,19 +197,24 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
     )
 
 
+_embedding_model = None
+
 def embed_text(text: str) -> list:
-    if DEBUG:
-        print(f"""Embedding text "{text}" with model: {EMBED_MODEL}""")
+    global _embedding_model
 
     try:
-        with OpenRouter(api_key=ai_key, timeout_ms=10000) as open_router: # Added timeout because this little shit kept freezing up my bot
-            res = open_router.embeddings.generate(input=text, model=EMBED_MODEL)
-            return res.data[0].embedding
+        if _embedding_model is None:
+            _embedding_model = TextEmbedding(
+                model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+            )
+
+        embeddings = list(_embedding_model.embed([text]))
+        return embeddings[0].tolist()
+
     except Exception as e:
         if DEBUG:
-            print(f"embed_text failed: {e}")
+            print(f"Yerel embedding hatası: {e}", flush=True)
         return []
-
 def get_subreddit_posts(subreddit: str, limit: int):
     url = f"https://www.reddit.com/r/{subreddit}/top.json?t=day&limit={limit}"
     try:
