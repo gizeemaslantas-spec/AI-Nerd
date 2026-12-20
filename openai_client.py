@@ -126,12 +126,16 @@ def get_subreddit_posts(subreddit: str, limit: int):
 async def analyze_image(image):
     if DEBUG:
         print(f"Analyzing image: {image}")
+
     response = await generate_response(
         messages=[
             {
                 "role": "user",
                 "content": [
-                    {"type": "input_text", "text": "Describe this image in detail."},
+                    {
+                        "type": "input_text",
+                        "text": "Describe this image in detail."
+                    },
                     {
                         "type": "input_image",
                         "image_url": image
@@ -141,9 +145,13 @@ async def analyze_image(image):
         ],
         model=IMAGE_MODEL,
     )
+
+    result = response.choices[0].message.content
+
     if DEBUG:
-        print(f"Image analysis response: {response.output_text}")
-    return response.output_text
+        print(f"Image analysis response: {result}")
+
+    return result
 
 async def reddit_search(query: str, limit: int = 5):
     url = "https://www.reddit.com/search.json"
