@@ -142,7 +142,7 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
     if user:
         kwargs["user"] = user
 
-      try:
+    try:
         completion = await loop.run_in_executor(
             None,
             functools.partial(
