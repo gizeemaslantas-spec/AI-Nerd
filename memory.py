@@ -69,6 +69,67 @@ def _write_json_encrypted(path_or_key, obj):
     storage.set_blob(key, enc)
 
 def init_memory_files():
+    def migrate_memory_embeddings():
+    expected_dimension = 384
+
+    global_data = _read_json_encrypted(MEMORIES_FILE) or {
+        "summaries": [],
+        "memories": []
+    }
+
+    user_data = _read_json_encrypted(_USER_MEMORIES_FILE) or {}
+
+    changed_global = False
+    changed_users = False
+
+    def update_summaries(summaries):
+        changed = False
+
+        for i, item in enumerate(summaries):
+            if isinstance(item, str):
+                summary_text = item
+                item = {"text": summary_text, "embedding": ""}
+                summaries[i] = item
+                changed = True
+            elif isinstance(item, dict):
+                summary_text = item.get("text", "")
+            else:
+                continue
+
+            if not summary_text:
+                continue
+
+            try:
+                old_embedding = _decode_embedding(item.get("embedding", ""))
+
+                if old_embedding.size != expected_dimension:
+                    new_embedding = embed_text(summary_text)
+
+                    if len(new_embedding) == expected_dimension:
+                        item["embedding"] = _encode_embedding(new_embedding)
+                        changed = True
+
+            except Exception as e:
+                print(f"Embedding yenileme hatası: {e}", flush=True)
+
+        return changed
+
+    changed_global = update_summaries(
+        global_data.get("summaries", [])
+    )
+
+    for user_data_item in user_data.values():
+        if isinstance(user_data_item, dict):
+            if update_summaries(user_data_item.get("summaries", [])):
+                changed_users = True
+
+    if changed_global:
+        _write_json_encrypted(MEMORIES_FILE, global_data)
+
+    if changed_users:
+        _write_json_encrypted(_USER_MEMORIES_FILE, user_data)
+
+    print("Hafıza embedding kontrolü tamamlandı.", flush=True)
     if _read_json_encrypted(MEMORIES_FILE) is None:
         _write_json_encrypted(MEMORIES_FILE, {"summaries": [], "memories": []})
     if _read_json_encrypted(_USER_MEMORIES_FILE) is None:
