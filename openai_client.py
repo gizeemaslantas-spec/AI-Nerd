@@ -4,7 +4,6 @@ import functools
 import requests
 import html
 from openai import OpenAI
-from openrouter import OpenRouter
 from config import MODEL, DEBUG, EMBED_MODEL, IMAGE_MODEL
 from credentials import ai_key
 from fastembed import TextEmbedding
@@ -144,18 +143,18 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
                 **kwargs
             )
         )
-    except Exception as e:
-        print("GEMINI HATA TÜRÜ:", type(e).__name__, flush=True)
-        print("GEMINI HATA MESAJI:", str(e), flush=True)
-        print("GEMINI HATA KODU:", getattr(e, "status_code", None), flush=True)
-        print("GEMINI HATA GÖVDESİ:", getattr(e, "body", None), flush=True)
+  except Exception as e:
+    print("GROQ HATA TÜRÜ:", type(e).__name__, flush=True)
+    print("GROQ HATA MESAJI:", str(e), flush=True)
+    print("GROQ HATA KODU:", getattr(e, "status_code", None), flush=True)
+    print("GROQ HATA GÖVDESİ:", getattr(e, "body", None), flush=True)
 
-        response = getattr(e, "response", None)
+    response = getattr(e, "response", None)
 
-        if response is not None:
-            print("GEMINI HTTP YANITI:", response.text, flush=True)
+    if response is not None:
+        print("GROQ HTTP YANITI:", response.text, flush=True)
 
-        raise
+    raise
 
     response_message = completion.choices[0].message
     response_text = response_message.content or ""
@@ -234,17 +233,17 @@ async def analyze_image(image):
         messages=[
             {
                 "role": "user",
-                "content": [
-                    {
-                        "type": "input_text",
-                        "text": "Describe this image in detail."
-                    },
-                    {
-                        "type": "input_image",
-                        "image_url": image
-                    }
-                ]
-            }
+               "content": [
+    {
+        "type": "text",
+        "text": "Describe this image in detail."
+    },
+    {
+        "type": "image_url",
+        "image_url": {
+            "url": image
+        }
+    }
         ],
         model=IMAGE_MODEL,
     )
