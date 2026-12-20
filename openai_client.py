@@ -176,12 +176,19 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
 
         converted_tool_calls.append(function_call)
 
-    return SimpleNamespace(
+      return SimpleNamespace(
         output_text=response_text,
         output=output_items,
-        tool_calls=converted_tool_calls
+        tool_calls=converted_tool_calls,
+        choices=[
+            SimpleNamespace(
+                message=SimpleNamespace(
+                    content=response_text,
+                    tool_calls=getattr(response_message, "tool_calls", None)
+                )
+            )
+        ]
     )
-
 def embed_text(text: str) -> list:
     if DEBUG:
         print(f"""Embedding text "{text}" with model: {EMBED_MODEL}""")
