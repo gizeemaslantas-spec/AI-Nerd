@@ -21,7 +21,7 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
     loop = asyncio.get_event_loop()
 
     if DEBUG:
-        print(f"Generating Gemini response with model: {model}, channel: {channel_id}")
+       print(f"Generating Groq response with model: {model}, channel: {channel_id}")
 
     source_messages = list(messages)
 
