@@ -142,21 +142,21 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
     if user:
         kwargs["user"] = user
 
-   try:
-    completion = await loop.run_in_executor(
-        None,
-        functools.partial(
-            _gemini.chat.completions.create,
-            **kwargs
+      try:
+        completion = await loop.run_in_executor(
+            None,
+            functools.partial(
+                _gemini.chat.completions.create,
+                **kwargs
+            )
         )
-    )
-except Exception as e:
-    print("GEMINI GERÇEK HATA:", repr(e))
+    except Exception as e:
+        print("GEMINI GERÇEK HATA:", repr(e))
 
-    if hasattr(e, "response") and e.response is not None:
-        print("GEMINI HATA DETAYI:", e.response.text)
+        if hasattr(e, "response") and e.response is not None:
+            print("GEMINI HATA DETAYI:", e.response.text)
 
-    raise
+        raise
 
     response_message = completion.choices[0].message
     response_text = response_message.content or ""
