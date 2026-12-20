@@ -135,26 +135,27 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
     if user:
         kwargs["user"] = user
 
-    try:
+        try:
         completion = await loop.run_in_executor(
             None,
             functools.partial(
-               _ai.chat.completions.create,
+                _ai.chat.completions.create,
                 **kwargs
             )
         )
-  except Exception as e:
-    print("GROQ HATA TÜRÜ:", type(e).__name__, flush=True)
-    print("GROQ HATA MESAJI:", str(e), flush=True)
-    print("GROQ HATA KODU:", getattr(e, "status_code", None), flush=True)
-    print("GROQ HATA GÖVDESİ:", getattr(e, "body", None), flush=True)
 
-    response = getattr(e, "response", None)
+    except Exception as e:
+        print("GROQ HATA TÜRÜ:", type(e).__name__, flush=True)
+        print("GROQ HATA MESAJI:", str(e), flush=True)
+        print("GROQ HATA KODU:", getattr(e, "status_code", None), flush=True)
+        print("GROQ HATA GÖVDESİ:", getattr(e, "body", None), flush=True)
 
-    if response is not None:
-        print("GROQ HTTP YANITI:", response.text, flush=True)
+        response = getattr(e, "response", None)
 
-    raise
+        if response is not None:
+            print("GROQ HTTP YANITI:", response.text, flush=True)
+
+        raise
 
     response_message = completion.choices[0].message
     response_text = response_message.content or ""
@@ -233,17 +234,19 @@ async def analyze_image(image):
         messages=[
             {
                 "role": "user",
-               "content": [
-    {
-        "type": "text",
-        "text": "Describe this image in detail."
-    },
-    {
-        "type": "image_url",
-        "image_url": {
-            "url": image
-        }
-    }
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Describe this image in detail."
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": image
+                        }
+                    }
+                ]
+            }
         ],
         model=IMAGE_MODEL,
     )
@@ -279,7 +282,7 @@ async def reddit_search(query: str, limit: int = 5):
 
             combined = f"{title}\n{text}".strip()
 
-            results.append({combined})
+            results.append(combined)
 
         return results
 
