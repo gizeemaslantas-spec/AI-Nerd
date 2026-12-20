@@ -88,39 +88,57 @@ def migrate_memory_embeddings():
     changed_global = False
     changed_users = False
 
+  
+def migrate_memory_embeddings():
+    expected_dimension = 384
+
+    global_data = _read_json_encrypted(MEMORIES_FILE) or {
+        "summaries": [],
+        "memories": []
+    }
+
+    user_data = _read_json_encrypted(_USER_MEMORIES_FILE) or {}
+
     def update_summaries(summaries):
         changed = False
 
         for i, item in enumerate(summaries):
             if isinstance(item, str):
-                summary_text = item
-                item = {"text": summary_text, "embedding": ""}
+                item = {"text": item, "embedding": ""}
                 summaries[i] = item
                 changed = True
-            elif isinstance(item, dict):
-                summary_text = item.get("text", "")
-            else:
+
+            if not isinstance(item, dict):
                 continue
 
+            summary_text = item.get("text", "")
             if not summary_text:
                 continue
 
             try:
-                old_embedding = _decode_embedding(item.get("embedding", ""))
+                old_embedding = _decode_embedding(
+                    item.get("embedding", "")
+                )
+            except Exception:
+                old_embedding = np.array([], dtype=np.float32)
 
-                if old_embedding.size != expected_dimension:
+            if old_embedding.size != expected_dimension:
+                try:
                     new_embedding = embed_text(summary_text)
 
                     if len(new_embedding) == expected_dimension:
                         item["embedding"] = _encode_embedding(new_embedding)
                         changed = True
-
-            except Exception as e:
-                print(f"Embedding yenileme hatası: {e}", flush=True)
+                except Exception as e:
+                    print(f"Embedding yenileme hatası: {e}", flush=True)
 
         return changed
 
-    changed_global = update_summaries(global_data.get("summaries", []))
+    changed_global = update_summaries(
+        global_data.get("summaries", [])
+    )
+
+    changed_users = False
 
     for user_data_item in user_data.values():
         if isinstance(user_data_item, dict):
@@ -134,6 +152,7 @@ def migrate_memory_embeddings():
         _write_json_encrypted(_USER_MEMORIES_FILE, user_data)
 
     print("Hafıza embedding kontrolü tamamlandı.", flush=True)
+
 
 def load_memory_cache():
     global _MEMORIES_CACHE, _USER_MEMORIES_CACHE
