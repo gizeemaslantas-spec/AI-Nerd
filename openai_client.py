@@ -139,7 +139,7 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
         completion = await loop.run_in_executor(
             None,
             functools.partial(
-                _gemini.chat.completions.create,
+               _ai.chat.completions.create,
                 **kwargs
             )
         )
