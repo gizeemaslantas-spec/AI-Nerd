@@ -134,10 +134,6 @@ def migrate_memory_embeddings():
         _write_json_encrypted(_USER_MEMORIES_FILE, user_data)
 
     print("Hafıza embedding kontrolü tamamlandı.", flush=True)
-    if _read_json_encrypted(MEMORIES_FILE) is None:
-        _write_json_encrypted(MEMORIES_FILE, {"summaries": [], "memories": []})
-    if _read_json_encrypted(_USER_MEMORIES_FILE) is None:
-        _write_json_encrypted(_USER_MEMORIES_FILE, {})
 
 def load_memory_cache():
     global _MEMORIES_CACHE, _USER_MEMORIES_CACHE
