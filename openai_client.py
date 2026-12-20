@@ -21,43 +21,95 @@ reddit_headers = {
 }
 
 
+
 async def generate_response(messages, tools=None, tool_choice=None, model=MODEL, channel_id=None, instructions=None, effort=None, user=None):
+    from types import SimpleNamespace
+
     loop = asyncio.get_event_loop()
 
     if DEBUG:
-        print(f"Instructions: {instructions}. Generating response with model: {model} and channel id: {channel_id}.")
+        print(f"Generating Gemini response with model: {model}, channel: {channel_id}")
+
+    source_messages = list(messages)
 
     if instructions:
-        messages = [{"role": "developer", "content": instructions}] + messages
+        source_messages.insert(0, {
+            "role": "developer",
+            "content": instructions
+        })
 
-    # Gemini için mesaj biçimini düzenle
     fixed_messages = []
+    pending_tool_calls = []
 
-    for message in messages:
-        message = dict(message)
-        content = message.get("content")
+    def flush_tool_calls():
+        nonlocal pending_tool_calls
+        if pending_tool_calls:
+            fixed_messages.append({
+                "role": "assistant",
+                "tool_calls": pending_tool_calls
+            })
+            pending_tool_calls = []
+
+    for message in source_messages:
+        if not isinstance(message, dict):
+            if getattr(message, "type", None) == "function_call":
+                pending_tool_calls.append({
+                    "id": message.call_id,
+                    "type": "function",
+                    "function": {
+                        "name": message.name,
+                        "arguments": message.arguments or "{}"
+                    }
+                })
+            continue
+
+        if message.get("type") == "function_call_output":
+            flush_tool_calls()
+            fixed_messages.append({
+                "role": "tool",
+                "tool_call_id": message["call_id"],
+                "content": str(message.get("output", ""))
+            })
+            continue
+
+        flush_tool_calls()
+
+        role = message.get("role", "user")
+        content = message.get("content", "")
 
         if isinstance(content, list):
-            fixed_content = []
+            converted = []
+
             for item in content:
-                if item.get("type") == "input_text":
-                    fixed_content.append({
+                if not isinstance(item, dict):
+                    continue
+
+                if item.get("type") in ("input_text", "text"):
+                    converted.append({
                         "type": "text",
                         "text": item.get("text", "")
                     })
-                elif item.get("type") == "input_image":
-                    fixed_content.append({
-                        "type": "image_url",
-                        "image_url": {
-                            "url": item.get("image_url")
-                        }
-                    })
-                else:
-                    fixed_content.append(item)
 
-            message["content"] = fixed_content
+                elif item.get("type") in ("input_image", "image_url"):
+                    image_url = item.get("image_url")
 
-        fixed_messages.append(message)
+                    if isinstance(image_url, dict):
+                        image_url = image_url.get("url")
+
+                    if image_url:
+                        converted.append({
+                            "type": "image_url",
+                            "image_url": {"url": image_url}
+                        })
+
+            content = converted
+
+        fixed_messages.append({
+            "role": role,
+            "content": content
+        })
+
+    flush_tool_calls()
 
     kwargs = {
         "model": model,
@@ -69,7 +121,9 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
         fixed_tools = []
 
         for tool in tools:
-            if "function" not in tool:
+            if "function" in tool:
+                fixed_tools.append(tool)
+            else:
                 fixed_tools.append({
                     "type": "function",
                     "function": {
@@ -78,10 +132,9 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
                         "parameters": tool.get("parameters", {})
                     }
                 })
-            else:
-                fixed_tools.append(tool)
 
         kwargs["tools"] = fixed_tools
+        kwargs["parallel_tool_calls"] = False
 
     if tool_choice:
         kwargs["tool_choice"] = tool_choice
@@ -97,7 +150,37 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
         )
     )
 
-    return completion
+    response_message = completion.choices[0].message
+    response_text = response_message.content or ""
+
+    output_items = []
+
+    if response_text:
+        output_items.append(SimpleNamespace(
+            type="message",
+            role="assistant",
+            content=response_text
+        ))
+
+    converted_tool_calls = []
+
+    for call in (response_message.tool_calls or []):
+        function_call = SimpleNamespace(
+            type="function_call",
+            name=call.function.name,
+            arguments=call.function.arguments or "{}",
+            call_id=call.id
+        )
+
+        output_items.append(function_call)
+
+        converted_tool_calls.append(function_call)
+
+    return SimpleNamespace(
+        output_text=response_text,
+        output=output_items,
+        tool_calls=converted_tool_calls
+    )
 
 def embed_text(text: str) -> list:
     if DEBUG:
