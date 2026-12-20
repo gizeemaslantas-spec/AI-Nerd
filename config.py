@@ -10,6 +10,7 @@ MODEL = "gemini-3.8-flash"
 CHEAP_MODEL = "gemini-3.8-flash"
 COMMANDS_MODEL = "gemini-3.8-flash"
 IMAGE_MODEL = "gemini-3.8-flash"
+EMBED_MODEL = "openai/text-embedding-3-small"
 MEMORY_TOP_K = 3 # Number of relevant memories to include in context (default: 3)
 KNOWLEDGE_TOP_K = 3 # Number of relevant knowledge items to include in context (default: 3)
 DEBUG = True # Enables debug logging (default: False)
