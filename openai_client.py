@@ -20,19 +20,54 @@ reddit_headers = {
     "User-Agent": "AI-Nerd/2.0 (Nerdlabs AI)"
 }
 
+
 async def generate_response(messages, tools=None, tool_choice=None, model=MODEL, channel_id=None, instructions=None, effort=None, user=None):
     loop = asyncio.get_event_loop()
+
     if DEBUG:
         print(f"Instructions: {instructions}. Generating response with model: {model} and channel id: {channel_id}.")
+
     if instructions:
-        messages.insert(0, {"role": "developer", "content": instructions})
-       kwargs = dict(
-        model=model,
-        messages=messages,
-        max_tokens=2000
-    )
-        if tools:
+        messages = [{"role": "developer", "content": instructions}] + messages
+
+    # Gemini için mesaj biçimini düzenle
+    fixed_messages = []
+
+    for message in messages:
+        message = dict(message)
+        content = message.get("content")
+
+        if isinstance(content, list):
+            fixed_content = []
+            for item in content:
+                if item.get("type") == "input_text":
+                    fixed_content.append({
+                        "type": "text",
+                        "text": item.get("text", "")
+                    })
+                elif item.get("type") == "input_image":
+                    fixed_content.append({
+                        "type": "image_url",
+                        "image_url": {
+                            "url": item.get("image_url")
+                        }
+                    })
+                else:
+                    fixed_content.append(item)
+
+            message["content"] = fixed_content
+
+        fixed_messages.append(message)
+
+    kwargs = {
+        "model": model,
+        "messages": fixed_messages,
+        "max_tokens": 2000
+    }
+
+    if tools:
         fixed_tools = []
+
         for tool in tools:
             if "function" not in tool:
                 fixed_tools.append({
@@ -54,14 +89,16 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
     if user:
         kwargs["user"] = user
 
-        completion = await loop.run_in_executor(
+    completion = await loop.run_in_executor(
         None,
         functools.partial(
             _gemini.chat.completions.create,
             **kwargs
         )
     )
+
     return completion
+
 def embed_text(text: str) -> list:
     if DEBUG:
         print(f"""Embedding text "{text}" with model: {EMBED_MODEL}""")
