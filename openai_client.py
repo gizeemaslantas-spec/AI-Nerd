@@ -26,10 +26,10 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
         print(f"Instructions: {instructions}. Generating response with model: {model} and channel id: {channel_id}.")
     if instructions:
         messages.insert(0, {"role": "developer", "content": instructions})
-    kwargs = dict(
-    model=model,
-    input=messages,
-    max_output_tokens=2000
+       kwargs = dict(
+        model=model,
+        messages=messages,
+        max_tokens=2000
     )
     if tools:
         fixed_tools = []
