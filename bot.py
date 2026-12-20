@@ -470,16 +470,20 @@ tools = [
 @bot.event
 async def on_ready():
     init_memory_files()
+
     try:
+        migrate_memory_embeddings()
         load_memory_cache()
-    except Exception:
+    except Exception as e:
         if DEBUG:
-            print("Failed to load memory cache on startup")
+            print(f"Memory migration failed: {e}", flush=True)
+
     try:
         backup_manager.start()
     except Exception:
         if DEBUG:
             print("Failed to start BackupManager")
+
     try:
         deleted = abuse_detection.cleanup_old_records(days=7)
         if DEBUG and deleted > 0:
@@ -487,6 +491,7 @@ async def on_ready():
     except Exception:
         if DEBUG:
             print("Failed to cleanup abuse tracking records")
+
     try:
         if not hasattr(bot, 'status_task'):
             bot.status_task = bot.loop.create_task(update_status())
