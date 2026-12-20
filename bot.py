@@ -766,8 +766,7 @@ async def send_message(message, system_msg=None, force_response=False, functions
             except Exception:
                 pass
             user_content.append({'type': 'input_text', 'text': f"Replying to {replied_message.author.display_name}: {replied_content}"})
-        user_content.append({'type': 'input_text', 'text': f"Message ID: {message.id}"})
-        user_content.append({'type': 'input_text', 'text': f"Display name: {message.author.display_name}, Username: {message.author.name}, User ID: {message.author.id}"})
+            user_content.append({'type': 'input_text', 'text': f"Display name: {message.author.display_name}, Username: {message.author.name}, User ID: {message.author.id}"})
         try:
             enriched_msg = await enrich_mentions(message.content or '', message.guild)
         except Exception:
