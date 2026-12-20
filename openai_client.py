@@ -150,11 +150,16 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
                 **kwargs
             )
         )
-    except Exception as e:
-        print("GEMINI GERÇEK HATA:", repr(e))
+      except Exception as e:
+        print("GEMINI HATA TÜRÜ:", type(e).__name__, flush=True)
+        print("GEMINI HATA MESAJI:", str(e), flush=True)
+        print("GEMINI HATA KODU:", getattr(e, "status_code", None), flush=True)
+        print("GEMINI HATA GÖVDESİ:", getattr(e, "body", None), flush=True)
 
-        if hasattr(e, "response") and e.response is not None:
-            print("GEMINI HATA DETAYI:", e.response.text)
+        response = getattr(e, "response", None)
+
+        if response is not None:
+            print("GEMINI HTTP YANITI:", response.text, flush=True)
 
         raise
 
