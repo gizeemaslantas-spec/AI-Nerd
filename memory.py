@@ -67,9 +67,15 @@ def _write_json_encrypted(path_or_key, obj):
     plain = json.dumps(obj, indent=2, ensure_ascii=False).encode('utf-8')
     enc = _encrypt_bytes(plain)
     storage.set_blob(key, enc)
-
 def init_memory_files():
-    def migrate_memory_embeddings():
+    if _read_json_encrypted(MEMORIES_FILE) is None:
+        _write_json_encrypted(MEMORIES_FILE, {"summaries": [], "memories": []})
+
+    if _read_json_encrypted(_USER_MEMORIES_FILE) is None:
+        _write_json_encrypted(_USER_MEMORIES_FILE, {})
+
+
+def migrate_memory_embeddings():
     expected_dimension = 384
 
     global_data = _read_json_encrypted(MEMORIES_FILE) or {
@@ -114,9 +120,7 @@ def init_memory_files():
 
         return changed
 
-    changed_global = update_summaries(
-        global_data.get("summaries", [])
-    )
+    changed_global = update_summaries(global_data.get("summaries", []))
 
     for user_data_item in user_data.values():
         if isinstance(user_data_item, dict):
