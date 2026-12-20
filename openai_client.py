@@ -150,7 +150,7 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
                 **kwargs
             )
         )
-      except Exception as e:
+    except Exception as e:
         print("GEMINI HATA TÜRÜ:", type(e).__name__, flush=True)
         print("GEMINI HATA MESAJI:", str(e), flush=True)
         print("GEMINI HATA KODU:", getattr(e, "status_code", None), flush=True)
