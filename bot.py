@@ -816,8 +816,13 @@ async def send_message(message, system_msg=None, force_response=False, functions
 
     count = None
 
-    if freewill:
-            model_to_use = CHEAP_MODEL
+      if freewill:
+                    class MsgObj:
+            def __init__(self, content, tool_calls=None):
+                self.content = content
+                self.function_call = None
+                if tool_calls:
+                    self.function_call = tool_calls[0]
             try:
                 completion = await generate_response(
                     messages,
@@ -830,6 +835,9 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 )
             except Exception:
                 return
+        else:
+            async with message.channel.typing():
+                model_to_use = MODEL
     else:
         async with message.channel.typing():
             model_to_use = MODEL
