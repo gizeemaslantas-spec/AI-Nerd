@@ -66,6 +66,17 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
 
         continue
 
+               if message.get("type") == "function_call":
+            pending_tool_calls.append({
+                "id": message.get("call_id"),
+                "type": "function",
+                "function": {
+                    "name": message.get("name"),
+                    "arguments": message.get("arguments") or "{}"
+                }
+            })
+            continue
+
         if message.get("type") == "function_call_output":
             flush_tool_calls()
             fixed_messages.append({
@@ -74,18 +85,6 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
                 "content": str(message.get("output", ""))
             })
             continue
-
-        flush_tool_calls()
-
-        role = message.get("role", "user")
-        content = message.get("content", "")
-
-        if isinstance(content, list):
-            converted = []
-
-            for item in content:
-                if not isinstance(item, dict):
-                    continue
 
                 if item.get("type") in ("input_text", "text"):
                     converted.append({
