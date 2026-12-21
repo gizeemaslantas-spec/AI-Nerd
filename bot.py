@@ -823,8 +823,6 @@ async def send_message(message, system_msg=None, force_response=False, functions
             if tool_calls:
                 self.function_call = tool_calls[0]
 
-    count = None
-
     if freewill:
         model_to_use = CHEAP_MODEL
         user = f"naturalreplies_{message.author.name}:{message.author.id}"
