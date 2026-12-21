@@ -816,32 +816,35 @@ async def send_message(message, system_msg=None, force_response=False, functions
 
     count = None
 
-      if freewill:
-                    class MsgObj:
-            def __init__(self, content, tool_calls=None):
-                self.content = content
-                self.function_call = None
-                if tool_calls:
-                    self.function_call = tool_calls[0]
-            try:
-                completion = await generate_response(
-                    messages,
-                    tools=local_tools,
-                    tool_choice=functioncall,
-                    channel_id=message.channel.id,
-                    instructions=system,
-                    model=model_to_use,
-                    user=f"naturalreplies_{message.author.name}:{message.author.id}"
-                )
-            except Exception:
-                return
-        else:
-            async with message.channel.typing():
-                model_to_use = MODEL
+    class MsgObj:
+        def __init__(self, content, tool_calls=None):
+            self.content = content
+            self.function_call = None
+            if tool_calls:
+                self.function_call = tool_calls[0]
+
+    count = None
+
+    if freewill:
+        model_to_use = CHEAP_MODEL
+        user = f"naturalreplies_{message.author.name}:{message.author.id}"
+        try:
+            completion = await generate_response(
+                messages,
+                tools=local_tools,
+                tool_choice=functioncall,
+                channel_id=message.channel.id,
+                instructions=system,
+                model=model_to_use,
+                user=user
+            )
+        except Exception:
+            return
     else:
         async with message.channel.typing():
             model_to_use = MODEL
             user = None
+
             if chatrevive:
                 user = f"chatrevive_{message.guild.name}:{message.guild.id}"
             else:
@@ -851,6 +854,7 @@ async def send_message(message, system_msg=None, force_response=False, functions
                     user = f"limited_{message.author.name}:{message.author.id}"
                 else:
                     user = f"standard_{message.author.name}:{message.author.id}"
+
             try:
                 completion = await generate_response(
                     messages,
@@ -865,16 +869,9 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 if count is not None and count > DAILY_MESSAGE_LIMIT:
                     return
                 else:
-                              raise
+                    raise
 
-            class MsgObj:
-                def __init__(self, content, tool_calls=None):
-                    self.content = content
-                    self.function_call = None
-                    if tool_calls:
-                        self.function_call = tool_calls[0] if tool_calls else None
-
-            msg_obj = MsgObj(completion.output_text, getattr(completion, 'tool_calls', None))
+    msg_obj = MsgObj(completion.output_text, getattr(completion, 'tool_calls', None))
     last_message = None
     try:
         async for m in message.channel.history(limit=1):
