@@ -854,15 +854,16 @@ async def send_message(message, system_msg=None, force_response=False, functions
                     user=user
                 )
             except Exception:
-                if count > DAILY_MESSAGE_LIMIT:
+                if count is not None and count > DAILY_MESSAGE_LIMIT:
                     return
                 else:
                     raise
-    class MsgObj:
-        def __init__(self, content, tool_calls=None):
-            self.content = content
-            self.function_call = None
-            if tool_calls:
+
+            class MsgObj:
+                def __init__(self, content, tool_calls=None):
+                    self.content = content
+                    self.function_call = None
+                    if tool_calls:
                 self.function_call = tool_calls[0] if tool_calls else None
     msg_obj = MsgObj(completion.output_text, getattr(completion, 'tool_calls', None))
     last_message = None
