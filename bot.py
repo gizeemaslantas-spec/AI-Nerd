@@ -857,15 +857,16 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 if count is not None and count > DAILY_MESSAGE_LIMIT:
                     return
                 else:
-                    raise
+                              raise
 
             class MsgObj:
                 def __init__(self, content, tool_calls=None):
                     self.content = content
                     self.function_call = None
                     if tool_calls:
-                self.function_call = tool_calls[0] if tool_calls else None
-    msg_obj = MsgObj(completion.output_text, getattr(completion, 'tool_calls', None))
+                        self.function_call = tool_calls[0] if tool_calls else None
+
+            msg_obj = MsgObj(completion.output_text, getattr(completion, 'tool_calls', None))
     last_message = None
     try:
         async for m in message.channel.history(limit=1):
