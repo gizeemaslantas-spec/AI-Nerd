@@ -130,7 +130,7 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
     kwargs = {
         "model": model,
         "messages": fixed_messages,
-        "max_tokens": 2000
+        "max_completion_tokens": 2000
     }
 
     if tools:
