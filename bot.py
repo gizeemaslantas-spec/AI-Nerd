@@ -816,18 +816,21 @@ async def send_message(message, system_msg=None, force_response=False, functions
 
     count = None
 
-   class MsgObj:
-    def __init__(self, content, tool_calls=None):
-        self.content = content
-        self.function_call = None
+   
+    count = None
 
-        if tool_calls:
-            self.function_call = tool_calls[0]
+    class MsgObj:
+        def __init__(self, content, tool_calls=None):
+            self.content = content
+            self.function_call = None
 
+            if tool_calls:
+                self.function_call = tool_calls[0]
 
-if freewill:
-    model_to_use = CHEAP_MODEL
-    user = f"naturalreplies_{message.author.name}:{message.author.id}"
+    if freewill:
+        model_to_use = CHEAP_MODEL
+        user = f"naturalreplies_{message.author.name}:{message.author.id}"
+
         try:
             completion = await generate_response(
                 messages,
@@ -838,9 +841,11 @@ if freewill:
                 model=model_to_use,
                 user=user
             )
-        except Exception:
+        except Exception as e:
+            if DEBUG:
+                print(f"Freewill response error: {e}")
             return
-            
+
     else:
         async with message.channel.typing():
             model_to_use = MODEL
@@ -850,6 +855,7 @@ if freewill:
                 user = f"chatrevive_{message.guild.name}:{message.guild.id}"
             else:
                 count = increment_user_daily_count(user_id)
+
                 if count > DAILY_MESSAGE_LIMIT:
                     model_to_use = CHEAP_MODEL
                     user = f"limited_{message.author.name}:{message.author.id}"
@@ -866,11 +872,14 @@ if freewill:
                     model=model_to_use,
                     user=user
                 )
-            except Exception:
+            except Exception as e:
+                if DEBUG:
+                    print(f"Response generation error: {e}")
+
                 if count is not None and count > DAILY_MESSAGE_LIMIT:
                     return
-                else:
-                    raise
+                raise
+
 
     msg_obj = MsgObj(completion.output_text, getattr(completion, 'tool_calls', None))
     last_message = None
