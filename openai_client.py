@@ -44,17 +44,27 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
             pending_tool_calls = []
 
     for message in source_messages:
-        if not isinstance(message, dict):
-            if getattr(message, "type", None) == "function_call":
-                pending_tool_calls.append({
-                    "id": message.call_id,
-                    "type": "function",
-                    "function": {
-                        "name": message.name,
-                        "arguments": message.arguments or "{}"
-                    }
-                })
-            continue
+    if not isinstance(message, dict):
+        message_type = getattr(message, "type", None)
+
+        if message_type == "function_call":
+            pending_tool_calls.append({
+                "id": message.call_id,
+                "type": "function",
+                "function": {
+                    "name": message.name,
+                    "arguments": message.arguments or "{}"
+                }
+            })
+
+        elif message_type == "message":
+            flush_tool_calls()
+            fixed_messages.append({
+                "role": getattr(message, "role", "assistant"),
+                "content": getattr(message, "content", "") or ""
+            })
+
+        continue
 
         if message.get("type") == "function_call_output":
             flush_tool_calls()
