@@ -1076,7 +1076,7 @@ async def send_message(message, system_msg=None, force_response=False, functions
                     print(f"TOOL ERROR ({name}): {e}", flush=True)
 
             if not is_image:
-                tool_result = json.dumps({"result": tool_result})
+                           tool_result = json.dumps({"result": tool_result})
 
             messages.append({
                 "type": "function_call_output",
@@ -1084,11 +1084,12 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 "output": tool_result
             })
 
-             if cancelled:
+            if cancelled:
                 break
 
-         if cancelled:
+        if cancelled:
             break
+
 
         # Maximum tool round limit
         if tool_rounds >= MAX_TOOL_ROUNDS:
