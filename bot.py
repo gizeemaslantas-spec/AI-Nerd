@@ -1087,9 +1087,6 @@ async def send_message(message, system_msg=None, force_response=False, functions
             if cancelled:
                 break
 
-        if cancelled:
-            break
-
         # Maximum tool round limit
         if tool_rounds >= MAX_TOOL_ROUNDS:
             if DEBUG:
@@ -1110,7 +1107,8 @@ async def send_message(message, system_msg=None, force_response=False, functions
                     print(f"FINAL RESPONSE ERROR: {e}", flush=True)
 
                 cancelled = True
-                break
+
+            break
 
         # Ask the model to continue.
         try:
