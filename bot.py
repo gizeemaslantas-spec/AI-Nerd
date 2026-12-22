@@ -1043,9 +1043,15 @@ async def send_message(message, system_msg=None, force_response=False, functions
         print('--- RESPONSE ---')
         print(msg_obj.content)
     # this stupid ai forgets how to call functions sometimes so i added this
-    if cancelled or (isinstance(msg_obj.content, str) and msg_obj.content.strip() in ("cancel_response", "cancel_response()")) or not msg_obj.content.strip():
-        if DEBUG:
-            print("Cancelling response.")
+   response_content = msg_obj.content or ""
+
+if (
+    cancelled
+    or response_content.strip() in ("cancel_response", "cancel_response()")
+    or not response_content.strip()
+):
+    if DEBUG:
+        print("Cancelling response.")
         # Post-response processing
         messages_sent.inc()
         update_metrics(user_id)
@@ -1070,8 +1076,7 @@ async def send_message(message, system_msg=None, force_response=False, functions
             if DEBUG:
                 print("Failed to flush memory cache after cancelled response")
         return
-    content = await process_response(msg_obj.content, message.guild, count, chatrevive)
-
+    content = await process_response(response_content, message.guild, count, chatrevive)
     if force_mention_original:
         sent_msg = await message.channel.send(content)
     elif reply_msg:
@@ -1118,12 +1123,21 @@ async def on_message(message: discord.Message):
 # Server join message
 @bot.event
 async def on_guild_join(guild):
-     if guild.system_channel and guild.system_channel.permissions_for(guild.me).send_messages:
+    if guild.system_channel and guild.system_channel.permissions_for(guild.me).send_messages:
         last_message = None
+
         async for msg in guild.system_channel.history(limit=1):
             last_message = msg
-        await send_message(last_message, system_msg=f"You have just joined the server {guild.name}. Please send a message to say hello to everyone and introduce yourself!", force_response=True, functions=False)
 
+        if last_message is None:
+            return
+
+        await send_message(
+            last_message,
+            system_msg=f"You have just joined the server {guild.name}. Please send a message to say hello to everyone and introduce yourself!",
+            force_response=True,
+            functions=False
+        )
 # Welcome message
 @bot.event
 async def on_member_join(member):
@@ -1131,13 +1145,20 @@ async def on_member_join(member):
     settings = load_settings()
     guild_settings = settings.get(str(guild.id), {})
     welcome_setting = guild_settings.get("welcome_msg")
+
     if welcome_setting:
         if DEBUG:
             print(f"{member.name} has joined {member.guild.name}")
+
         channel = await bot.fetch_channel(welcome_setting)
         last_message = None
+
         async for msg in channel.history(limit=1):
             last_message = msg
+
+        if last_message is None:
+            return
+
         await send_message(
             last_message,
             system_msg=f"A new member, {member.display_name}, has joined the server. Please send a welcome message. Make sure to mention them at least once using {member.mention}",
