@@ -32,18 +32,26 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
         })
 
     
+    
     fixed_messages = []
     pending_tool_calls = []
+    pending_assistant_content = None
 
-    def flush_tool_calls():
-        nonlocal pending_tool_calls
-        if pending_tool_calls:
+    def flush_assistant():
+        nonlocal pending_tool_calls, pending_assistant_content
+
+        if pending_tool_calls or pending_assistant_content is not None:
             fixed_messages.append({
                 "role": "assistant",
-                "content": None,
-                "tool_calls": pending_tool_calls
+                "content": pending_assistant_content,
+                **(
+                    {"tool_calls": pending_tool_calls}
+                    if pending_tool_calls else {}
+                )
             })
-            pending_tool_calls = []
+
+        pending_tool_calls = []
+        pending_assistant_content = None
 
     for message in source_messages:
 
@@ -61,15 +69,26 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
                 })
 
             elif message_type == "message":
-                flush_tool_calls()
-                fixed_messages.append({
-                    "role": getattr(message, "role", "assistant"),
-                    "content": getattr(message, "content", "") or ""
-                })
+                role = getattr(message, "role", "assistant")
+                content = getattr(message, "content", "") or ""
+
+                if role == "assistant":
+                    if pending_assistant_content is None:
+                        pending_assistant_content = content
+                    else:
+                        pending_assistant_content += content
+                else:
+                    flush_assistant()
+                    fixed_messages.append({
+                        "role": role,
+                        "content": content
+                    })
 
             continue
 
-        if message.get("type") == "function_call":
+        message_type = message.get("type")
+
+        if message_type == "function_call":
             pending_tool_calls.append({
                 "id": message.get("call_id"),
                 "type": "function",
@@ -80,8 +99,8 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
             })
             continue
 
-        if message.get("type") == "function_call_output":
-            flush_tool_calls()
+        if message_type == "function_call_output":
+            flush_assistant()
             fixed_messages.append({
                 "role": "tool",
                 "tool_call_id": message["call_id"],
@@ -91,6 +110,16 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
 
         role = message.get("role", "user")
         content = message.get("content", "")
+
+        if role == "assistant":
+            if pending_assistant_content is None:
+                pending_assistant_content = content
+            elif content:
+                pending_assistant_content += content
+
+            continue
+
+        flush_assistant()
 
         if isinstance(content, list):
             converted = []
@@ -124,7 +153,7 @@ async def generate_response(messages, tools=None, tool_choice=None, model=MODEL,
             "content": content
         })
 
-    flush_tool_calls()
+    flush_assistant()
 
 
     kwargs = {
