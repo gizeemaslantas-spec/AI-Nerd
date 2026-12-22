@@ -1460,7 +1460,7 @@ async def freewill_task():
                 else:
                     context_type = "random"
                 
-                if await should_send_natural_reply(channel, last_message, settings):
+                if not bot.user.mentioned_in(last_message) and await should_send_natural_reply(channel, last_message, settings):
                     if DEBUG:
                         print(f"Attempting natural reply in {guild.name}/{channel.name} (context: {context_type})")
                     
