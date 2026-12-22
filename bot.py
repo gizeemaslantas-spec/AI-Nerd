@@ -1113,29 +1113,28 @@ async def send_message(message, system_msg=None, force_response=False, functions
 
             break
 
-        # Ask the model to continue.
-try:
-    completion = await generate_response(
-        messages,
-        tools=local_tools,
-        tool_choice=functioncall,
-        channel_id=message.channel.id,
-        instructions=system,
-        model=model_to_use,
-        user=f"tool_{message.author.name}:{message.author.id}"
-    )
-except Exception as e:
-    if DEBUG:
-        print(f"TOOL CONTINUATION ERROR: {type(e).__name__}: {e}", flush=True)
+          # Ask the model to continue.
+    try:
+        completion = await generate_response(
+            messages,
+            tools=local_tools,
+            tool_choice=functioncall,
+            channel_id=message.channel.id,
+            instructions=system,
+            model=model_to_use,
+            user=f"tool_{message.author.name}:{message.author.id}"
+        )
+    except Exception as e:
+        if DEBUG:
+            print(f"TOOL CONTINUATION ERROR: {type(e).__name__}: {e}", flush=True)
 
-    cancelled = True
-    break
+        cancelled = True
+        break
 
-    msg_obj = MsgObj(
-        completion.output_text,
-        getattr(completion, 'tool_calls', None)
-    )
-
+msg_obj = MsgObj(
+    completion.output_text,
+    getattr(completion, 'tool_calls', None)
+)
     # Sending response
 
 if DEBUG:
