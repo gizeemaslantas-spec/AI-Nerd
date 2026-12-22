@@ -1234,52 +1234,52 @@ async def send_message(message, system_msg=None, force_response=False, functions
 
     return
 
-content = await process_response(
-    response_content,
-    message.guild,
-    count,
-    chatrevive
-)
+    content = await process_response(
+        response_content,
+        message.guild,
+        count,
+        chatrevive
+    )
 
-if not content or not str(content).strip():
-    if DEBUG:
-        print("Processed response is empty. Cancelling send.")
+    if not content or not str(content).strip():
+        if DEBUG:
+            print("Processed response is empty. Cancelling send.")
 
-    return
+        return
 
-sent_msg = await message.channel.send(content)
-# Post-response processing
-messages_sent.inc()
-update_metrics(user_id)
-
-try:
-    save_context(user_id, message.channel.id)
-except Exception:
-    pass
-
-if natural_reply_context:
-    try:
-        freewill_attempts = storage.get_freewill_attempts() or {}
-    except Exception:
-        freewill_attempts = {}
-
-    freewill_attempts[str(channel_id)] = message.id
+    sent_msg = await message.channel.send(content)
+    # Post-response processing
+    messages_sent.inc()
+    update_metrics(user_id)
 
     try:
-        storage.save_freewill_attempts(freewill_attempts)
+        save_context(user_id, message.channel.id)
     except Exception:
         pass
 
-try:
-    if memory_cache_modified:
-        flush_memory_cache()
+    if natural_reply_context:
         try:
-            load_memory_cache()
+            freewill_attempts = storage.get_freewill_attempts() or {}
+        except Exception:
+            freewill_attempts = {}
+
+        freewill_attempts[str(channel_id)] = message.id
+
+        try:
+            storage.save_freewill_attempts(freewill_attempts)
         except Exception:
             pass
-except Exception:
-    if DEBUG:
-        print("Failed to flush memory cache after response")
+
+    try:
+        if memory_cache_modified:
+            flush_memory_cache()
+            try:
+                load_memory_cache()
+            except Exception:
+                pass
+    except Exception:
+        if DEBUG:
+            print("Failed to flush memory cache after response")
 
 # Message response
 @bot.event
