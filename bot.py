@@ -1284,6 +1284,9 @@ async def send_message(message, system_msg=None, force_response=False, functions
 # Message response
 @bot.event
 async def on_message(message: discord.Message):
+    if message.guild is None:
+        return
+
     await send_message(message)
 
 # Server join message
