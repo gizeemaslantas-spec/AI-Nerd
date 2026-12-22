@@ -1039,11 +1039,12 @@ async def send_message(message, system_msg=None, force_response=False, functions
                 msg_obj = MsgObj(completion2.output_text, getattr(completion2, 'tool_calls', None))
 
     # Sending response
-    if DEBUG:
-        print('--- RESPONSE ---')
-        print(msg_obj.content)
-    # this stupid ai forgets how to call functions sometimes so i added this
-   response_content = msg_obj.content or ""
+if DEBUG:
+    print('--- RESPONSE ---')
+    print(msg_obj.content)
+
+# this stupid ai forgets how to call functions sometimes so i added this
+response_content = msg_obj.content or ""
 
 if (
     cancelled
@@ -1052,53 +1053,24 @@ if (
 ):
     if DEBUG:
         print("Cancelling response.")
-        # Post-response processing
-        messages_sent.inc()
-        update_metrics(user_id)
-        try:
-            save_context(user_id, message.channel.id)
-        except Exception:
-            pass
-        if natural_reply_context:
-            try:
-                freewill_attempts = storage.get_freewill_attempts() or {}
-            except Exception:
-                freewill_attempts = {}
-            freewill_attempts[str(channel_id)] = message.id
-            try:
-                storage.save_freewill_attempts(freewill_attempts)
-            except Exception:
-                pass
-        try:
-            if memory_cache_modified:
-                flush_memory_cache()
-        except Exception:
-            if DEBUG:
-                print("Failed to flush memory cache after cancelled response")
-        return
-    content = await process_response(response_content, message.guild, count, chatrevive)
-    if force_mention_original:
-        sent_msg = await message.channel.send(content)
-    elif reply_msg:
-        sent_msg = await message.channel.send(content)
-    elif is_dm or is_allowed or freewill or force_response:
-        sent_msg = await message.channel.send(content)
-    else:
-        sent_msg = await message.channel.send(content)
 
     # Post-response processing
     messages_sent.inc()
     update_metrics(user_id)
+
     try:
         save_context(user_id, message.channel.id)
     except Exception:
         pass
+
     if natural_reply_context:
         try:
             freewill_attempts = storage.get_freewill_attempts() or {}
         except Exception:
             freewill_attempts = {}
+
         freewill_attempts[str(channel_id)] = message.id
+
         try:
             storage.save_freewill_attempts(freewill_attempts)
         except Exception:
@@ -1107,13 +1079,60 @@ if (
     try:
         if memory_cache_modified:
             flush_memory_cache()
-            try:
-                load_memory_cache()
-            except Exception:
-                pass
     except Exception:
         if DEBUG:
-            print("Failed to flush memory cache after response")
+            print("Failed to flush memory cache after cancelled response")
+
+    return
+
+content = await process_response(
+    response_content,
+    message.guild,
+    count,
+    chatrevive
+)
+
+if force_mention_original:
+    sent_msg = await message.channel.send(content)
+elif reply_msg:
+    sent_msg = await message.channel.send(content)
+elif is_dm or is_allowed or freewill or force_response:
+    sent_msg = await message.channel.send(content)
+else:
+    sent_msg = await message.channel.send(content)
+
+# Post-response processing
+messages_sent.inc()
+update_metrics(user_id)
+
+try:
+    save_context(user_id, message.channel.id)
+except Exception:
+    pass
+
+if natural_reply_context:
+    try:
+        freewill_attempts = storage.get_freewill_attempts() or {}
+    except Exception:
+        freewill_attempts = {}
+
+    freewill_attempts[str(channel_id)] = message.id
+
+    try:
+        storage.save_freewill_attempts(freewill_attempts)
+    except Exception:
+        pass
+
+try:
+    if memory_cache_modified:
+        flush_memory_cache()
+        try:
+            load_memory_cache()
+        except Exception:
+            pass
+except Exception:
+    if DEBUG:
+        print("Failed to flush memory cache after response")
 
 # Message response
 @bot.event
