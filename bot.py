@@ -907,7 +907,11 @@ async def send_message(message, system_msg=None, force_response=False, functions
     cancelled = False
     memory_cache_modified = False
 
+    
     # Function call handling
+    MAX_TOOL_ROUNDS = 8
+    tool_rounds = 0
+
     while True:
         messages += completion.output
 
@@ -918,6 +922,8 @@ async def send_message(message, system_msg=None, force_response=False, functions
 
         if not tool_calls:
             break
+
+        tool_rounds += 1
 
         for item in tool_calls:
             name = item.name
@@ -933,130 +939,141 @@ async def send_message(message, system_msg=None, force_response=False, functions
             if DEBUG:
                 print(f"Function {name} called with args {args}")
 
-            if name == 'save_memory':
-                if args.get('user_memory'):
-                    try:
-                        idx = add_user_memory_to_cache(
-                            message.author.id,
-                            args['summary'],
-                            args['full_memory']
-                        )
-                        memory_cache_modified = True
-                        tool_result = f'User memory saved to cache. Index {idx}.'
-                    except Exception:
-                        idx = save_user_memory(
-                            message.author.id,
-                            args['summary'],
-                            args['full_memory']
-                        )
-                        tool_result = f'User memory saved. Index {idx}.'
-                else:
-                    try:
-                        idx = add_memory_to_cache(
-                            args['summary'],
-                            args['full_memory']
-                        )
-                        memory_cache_modified = True
-                        tool_result = f'Global memory saved to cache. Index {idx}.'
-                    except Exception:
-                        idx = save_memory(
-                            args['summary'],
-                            args['full_memory']
-                        )
-                        tool_result = f'Global memory saved. Index {idx}.'
-
-            elif name == 'get_memory_detail':
-                if args.get('user_memory'):
-                    detail = get_user_memory_detail(
-                        message.author.id,
-                        int(args['index'])
-                    )
-                    tool_result = f'User memory: {detail}'
-                else:
-                    detail = get_memory_detail(int(args['index']))
-                    tool_result = f'Memory: {detail}'
-
-            elif name == 'set_status':
-                new_status = args['status']
-                await bot.change_presence(
-                    activity=discord.CustomActivity(new_status)
-                )
-                status = new_status
-                tool_result = f'Status set to {new_status}'
-
-            elif name == 'send_dm':
-                dmmessage = args['message']
-                user = message.author
-
-                try:
-                    await user.send(dmmessage)
-                    tool_result = f"DM sent to {user.name}"
-                except discord.Forbidden:
-                    tool_result = "Failed to send DM"
-
-                if args.get("send_followup") is False:
-                    cancelled = True
-
-            elif name == 'give_nerdscore':
-                increase_nerdscore(message.author.id, 1)
-                tool_result = f"Nerdscore +1 for {message.author.name}"
-
-            elif name == 'delete_memory':
-                try:
+            try:
+                if name == 'save_memory':
                     if args.get('user_memory'):
-                        delete_user_memory(
+                        try:
+                            idx = add_user_memory_to_cache(
+                                message.author.id,
+                                args['summary'],
+                                args['full_memory']
+                            )
+                            memory_cache_modified = True
+                            tool_result = f'User memory saved to cache. Index {idx}.'
+                        except Exception:
+                            idx = save_user_memory(
+                                message.author.id,
+                                args['summary'],
+                                args['full_memory']
+                            )
+                            tool_result = f'User memory saved. Index {idx}.'
+                    else:
+                        try:
+                            idx = add_memory_to_cache(
+                                args['summary'],
+                                args['full_memory']
+                            )
+                            memory_cache_modified = True
+                            tool_result = f'Global memory saved to cache. Index {idx}.'
+                        except Exception:
+                            idx = save_memory(
+                                args['summary'],
+                                args['full_memory']
+                            )
+                            tool_result = f'Global memory saved. Index {idx}.'
+
+                elif name == 'get_memory_detail':
+                    if args.get('user_memory'):
+                        detail = get_user_memory_detail(
                             message.author.id,
                             int(args['index'])
                         )
-                        memory_cache_modified = True
-                        tool_result = f'User memory index {args["index"]} deleted.'
+                        tool_result = f'User memory: {detail}'
                     else:
-                        delete_memory(int(args['index']))
-                        memory_cache_modified = True
-                        tool_result = f'Global memory index {args["index"]} deleted.'
-                except Exception as e:
-                    tool_result = f'Error deleting memory: {e}'
+                        detail = get_memory_detail(int(args['index']))
+                        tool_result = f'Memory: {detail}'
 
-            elif name == 'view_icon':
-                target_user_id = args.get('user_id') or message.author.id
-                server_icon = args.get('server_icon', False)
+                elif name == 'set_status':
+                    new_status = args['status']
+                    await bot.change_presence(
+                        activity=discord.CustomActivity(new_status)
+                    )
+                    status = new_status
+                    tool_result = f'Status set to {new_status}'
 
-                if server_icon and message.guild:
-                    icon = message.guild.icon if message.guild.icon else None
+                elif name == 'send_dm':
+                    dmmessage = args['message']
+                    user = message.author
 
-                    if icon:
-                        image_desc = await analyze_image(icon.url)
-                        tool_result = f"Server icon description: {image_desc}"
-                    else:
-                        tool_result = "This server does not have an icon."
-                else:
                     try:
-                        target_user = await bot.fetch_user(int(target_user_id))
-                        avatar = target_user.display_avatar if target_user.display_avatar else None
+                        await user.send(dmmessage)
+                        tool_result = f"DM sent to {user.name}"
+                    except discord.Forbidden:
+                        tool_result = "Failed to send DM"
 
-                        if avatar:
-                            image_desc = await analyze_image(avatar.url)
-                            tool_result = f"User profile picture description: {image_desc}"
+                    if args.get("send_followup") is False:
+                        cancelled = True
+
+                elif name == 'give_nerdscore':
+                    increase_nerdscore(message.author.id, 1)
+                    tool_result = f"Nerdscore +1 for {message.author.name}"
+
+                elif name == 'delete_memory':
+                    try:
+                        if args.get('user_memory'):
+                            delete_user_memory(
+                                message.author.id,
+                                int(args['index'])
+                            )
+                            memory_cache_modified = True
+                            tool_result = f'User memory index {args["index"]} deleted.'
                         else:
-                            tool_result = "This user does not have a profile picture."
-
+                            delete_memory(int(args['index']))
+                            memory_cache_modified = True
+                            tool_result = f'Global memory index {args["index"]} deleted.'
                     except Exception as e:
-                        tool_result = f"Error fetching user: {e}"
+                        tool_result = f'Error deleting memory: {e}'
 
-            elif name == 'search_web':
-                query = args.get('query')
-                search_results = await reddit_search(query, 3)
+                elif name == 'view_icon':
+                    target_user_id = args.get('user_id') or message.author.id
+                    server_icon = args.get('server_icon', False)
 
-                if search_results:
-                    tool_result = f"Web search results for '{query}':\n{search_results}"
+                    if server_icon and message.guild:
+                        icon = message.guild.icon if message.guild.icon else None
 
-                    if DEBUG:
-                        print(f"Web search results for '{query}': {search_results}")
+                        if icon:
+                            image_desc = await analyze_image(icon.url)
+                            tool_result = f"Server icon description: {image_desc}"
+                        else:
+                            tool_result = "This server does not have an icon."
+                    else:
+                        try:
+                            target_user = await bot.fetch_user(int(target_user_id))
+                            avatar = target_user.display_avatar if target_user.display_avatar else None
+
+                            if avatar:
+                                image_desc = await analyze_image(avatar.url)
+                                tool_result = f"User profile picture description: {image_desc}"
+                            else:
+                                tool_result = "This user does not have a profile picture."
+
+                        except Exception as e:
+                            tool_result = f"Error fetching user: {e}"
+
+                elif name == 'search_web':
+                    query = args.get('query')
+
+                    if not query:
+                        tool_result = "Search query is missing."
+                    else:
+                        search_results = await reddit_search(query, 3)
+
+                        if search_results:
+                            tool_result = f"Web search results for '{query}':\n{search_results}"
+
+                            if DEBUG:
+                                print(f"Web search results for '{query}': {search_results}")
+                        else:
+                            tool_result = f"No results found for '{query}'."
+
                 else:
-                    tool_result = f"No results found for '{query}'."
+                    tool_result = f"Unknown tool: {name}"
 
-            else:
-                tool_result = f"Unknown tool: {name}"
+            except Exception as e:
+                tool_result = f"Tool execution failed: {type(e).__name__}: {e}"
+
+                if DEBUG:
+                    print(f"TOOL ERROR ({name}): {e}", flush=True)
 
             if not is_image:
                 tool_result = json.dumps({"result": tool_result})
@@ -1073,8 +1090,30 @@ async def send_message(message, system_msg=None, force_response=False, functions
         if cancelled:
             break
 
+        # Maximum tool round limit
+        if tool_rounds >= MAX_TOOL_ROUNDS:
+            if DEBUG:
+                print("Maximum tool rounds reached. Disabling tools.", flush=True)
+
+            try:
+                completion = await generate_response(
+                    messages,
+                    tools=None,
+                    tool_choice=None,
+                    channel_id=message.channel.id,
+                    instructions=system,
+                    model=model_to_use,
+                    user=f"tool_{message.author.name}:{message.author.id}"
+                )
+            except Exception as e:
+                if DEBUG:
+                    print(f"FINAL RESPONSE ERROR: {e}", flush=True)
+
+                cancelled = True
+
+            break
+
         # Ask the model to continue.
-        # Keep tools enabled so it can call additional functions.
         completion = await generate_response(
             messages,
             tools=local_tools,
@@ -1091,6 +1130,7 @@ async def send_message(message, system_msg=None, force_response=False, functions
     )
 
     # Sending response
+
 if DEBUG:
     print('--- RESPONSE ---')
     print(msg_obj.content)
@@ -1144,15 +1184,13 @@ content = await process_response(
     chatrevive
 )
 
-if force_mention_original:
-    sent_msg = await message.channel.send(content)
-elif reply_msg:
-    sent_msg = await message.channel.send(content)
-elif is_dm or is_allowed or freewill or force_response:
-    sent_msg = await message.channel.send(content)
-else:
-    sent_msg = await message.channel.send(content)
+if not content or not str(content).strip():
+    if DEBUG:
+        print("Processed response is empty. Cancelling send.")
 
+    return
+
+sent_msg = await message.channel.send(content)
 # Post-response processing
 messages_sent.inc()
 update_metrics(user_id)
